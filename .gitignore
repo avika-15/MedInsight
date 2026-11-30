@@ -1,5 +1,7 @@
 # Python
 __pycache__/
+*/__pycache__/
+**/__pycache__/
 *.py[cod]
 *.pyo
 *.pyd
@@ -43,11 +45,17 @@ models/*.keras
 models/*.pb
 models/saved_model/
 models/checkpoints/
+models/stub/
 
 # Logs
 *.log
 logs/
 runs/
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Node / React
 frontend/node_modules/
