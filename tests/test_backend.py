@@ -117,7 +117,7 @@ class TestPreprocessing:
         """EfficientNet preprocessing should output values in [-1, 1]."""
         from backend.predictor import _efficientnetb0_preprocess
         import numpy as np
-        img = np.random.randint(0, 256, (224, 224, 3), dtype=np.float32)
+        img = np.random.randint(0, 256, (224, 224, 3), dtype=np.uint8).astype(np.float32)
         result = _efficientnetb0_preprocess(img)
         assert result.min() >= -1.0 - 1e-5
         assert result.max() <= 1.0 + 1e-5

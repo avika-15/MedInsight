@@ -194,9 +194,9 @@ def predict(file_bytes: bytes) -> Tuple[str, float, List[dict]]:
     predicted_class = prob_list[0]["class_name"]
     confidence      = prob_list[0]["probability"]
 
+    prob_summary = [(p["class_name"], f"{p['probability']:.3f}") for p in prob_list]
     logger.info(
-        f"Prediction: {predicted_class} ({confidence:.4f}) | "
-        f"All: {[(p['class_name'], f'{p[\"probability\"]:.3f}') for p in prob_list]}"
+        f"Prediction: {predicted_class} ({confidence:.4f}) | All: {prob_summary}"
     )
 
     return predicted_class, confidence, prob_list

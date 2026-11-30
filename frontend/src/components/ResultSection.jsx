@@ -1,4 +1,5 @@
 import React from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Tooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Cell, ResponsiveContainer, LabelList,
@@ -51,6 +52,19 @@ function ConfidenceMeter({ value }) {
 }
 
 export default function ResultSection({ prediction, uploadedFile }) {
+  const [previewUrl, setPreviewUrl] = useState(null)
+
+  // Create and revoke object URL properly to avoid memory leaks
+  useEffect(() => {
+    if (!uploadedFile) {
+      setPreviewUrl(null)
+      return
+    }
+    const url = URL.createObjectURL(uploadedFile)
+    setPreviewUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [uploadedFile])
+
   if (!prediction) return null
 
   const { predicted_class, confidence, probabilities, model_architecture } = prediction
@@ -117,9 +131,9 @@ export default function ResultSection({ prediction, uploadedFile }) {
 
         {/* Image preview */}
         <div className="card flex flex-col items-center justify-center">
-          {uploadedFile && (
+          {previewUrl && (
             <img
-              src={URL.createObjectURL(uploadedFile)}
+              src={previewUrl}
               alt="Analyzed X-Ray"
               className="max-h-56 max-w-full rounded-lg object-contain border border-slate-700"
             />

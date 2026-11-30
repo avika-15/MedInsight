@@ -1,12 +1,6 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { predictImage } from '../api.js'
-
-const CLASS_COLORS = {
-  COVID: 'text-red-400',
-  Normal: 'text-green-400',
-  Viral_Pneumonia: 'text-yellow-400',
-}
 
 export default function UploadSection({ onPrediction, onFileSelected }) {
   const [file, setFile]       = useState(null)
@@ -42,7 +36,11 @@ export default function UploadSection({ onPrediction, onFileSelected }) {
         document.getElementById('result')?.scrollIntoView({ behavior: 'smooth' })
       }, 100)
     } catch (err) {
-      const msg = err.response?.data?.detail || err.message || 'Prediction failed.'
+      const status = err.response?.status
+      const msg =
+        status === 503
+          ? 'The model is still warming up. Please wait a few seconds and try again.'
+          : err.response?.data?.detail || err.message || 'Prediction failed.'
       setError(msg)
     } finally {
       setLoading(false)

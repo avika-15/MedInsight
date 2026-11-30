@@ -20,13 +20,22 @@ def make_test_png(width=100, height=100, color=(128, 128, 128)) -> bytes:
 
 
 def make_test_dataset(root: Path, n_per_class: int = 10):
-    """Create a minimal fake dataset with the expected structure."""
+    """Create a minimal fake dataset with the expected structure and unique images."""
     classes = ["COVID", "Normal", "Viral_Pneumonia"]
-    for cls in classes:
+    for class_idx, cls in enumerate(classes):
         cls_dir = root / cls / "images"
         cls_dir.mkdir(parents=True, exist_ok=True)
         for i in range(n_per_class):
-            img_bytes = make_test_png(color=(i * 20 % 255, i * 10 % 255, i * 5 % 255))
+            # Ensure each image has unique content by embedding class_idx and i
+            # Use different sizes so SHA-256 hashes are always unique
+            unique_color = ((class_idx * 85 + i * 3) % 255,
+                            (class_idx * 60 + i * 7) % 255,
+                            (class_idx * 40 + i * 11) % 255)
+            img_bytes = make_test_png(
+                width=50 + i,   # varying width guarantees unique file content
+                height=50 + class_idx,
+                color=unique_color
+            )
             (cls_dir / f"{cls.upper()}_{i:04d}.png").write_bytes(img_bytes)
 
 

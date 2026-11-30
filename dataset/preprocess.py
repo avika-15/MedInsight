@@ -76,11 +76,17 @@ def is_valid_image(path: Path) -> bool:
 
 
 def find_images(class_dir: Path) -> list:
-    """Return all image file paths under class_dir (recursive)."""
+    """Return all unique image file paths under class_dir (recursive)."""
+    seen = set()
     images = []
     for ext in IMAGE_EXTENSIONS:
-        images.extend(class_dir.rglob(f"*{ext}"))
-    return sorted(images)
+        for p in class_dir.rglob(f"*{ext}"):
+            # Resolve to canonical path to avoid case-insensitive duplicates on Windows
+            resolved = p.resolve()
+            if resolved not in seen:
+                seen.add(resolved)
+                images.append(p)
+    return sorted(images, key=lambda p: str(p))
 
 
 def find_class_dir(data_dir: Path, cls: str) -> Path:
@@ -117,10 +123,10 @@ def find_class_dir(data_dir: Path, cls: str) -> Path:
 def collect_clean_paths(data_dir: Path, verbose: bool = True) -> dict:
     """
     For each class, collect valid, deduplicated image paths.
+    Deduplication is performed within each class only — not cross-class.
     Returns {class_name: [Path, ...]}
     """
     class_paths = {}
-    seen_hashes = set()
     total_corrupted = 0
     total_duplicates = 0
 
@@ -138,6 +144,7 @@ def collect_clean_paths(data_dir: Path, verbose: bool = True) -> dict:
         valid = []
         corrupted = []
         duplicates = []
+        seen_hashes: set = set()   # Per-class hash set — no cross-class dedup
 
         for path in all_images:
             if not is_valid_image(path):
