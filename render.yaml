@@ -1,0 +1,72 @@
+# MedInsight — Render deployment configuration
+# Reference: https://render.com/docs/yaml-spec
+#
+# Two services:
+#   1. medinsight-backend  — FastAPI (Python Web Service)
+#   2. medinsight-frontend — React build (Static Site)
+#
+# IMPORTANT: Set HF_MODEL_REPO in Render dashboard → Environment for the backend service.
+
+services:
+  # ── Backend (FastAPI) ───────────────────────────────────────────────────────
+  - type: web
+    name: medinsight-backend
+    runtime: python
+    region: oregon
+    plan: free
+
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+
+    # Health check — Render pings this to decide if deployment succeeded
+    healthCheckPath: /health
+
+    envVars:
+      # Set HF_MODEL_REPO in the Render dashboard — do NOT put secrets in this file
+      - key: HF_MODEL_REPO
+        sync: false           # Must be set manually in Render dashboard
+
+      - key: MODEL_ARCHITECTURE
+        value: densenet121    # Update to match your best model after training
+
+      - key: FRONTEND_URL
+        sync: false           # Set to your Render static site URL after first deploy
+
+      - key: LOG_LEVEL
+        value: info
+
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+
+  # ── Frontend (React Static Site) ───────────────────────────────────────────
+  - type: web
+    name: medinsight-frontend
+    runtime: static
+    region: oregon
+    plan: free
+
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+
+    routes:
+      # SPA routing — serve index.html for all unknown paths
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+    envVars:
+      - key: VITE_API_URL
+        sync: false           # Set to your backend URL: https://medinsight-backend.onrender.com

@@ -1,0 +1,22 @@
+# MedInsight Backend — FastAPI + TensorFlow
+# Pin versions for reproducibility and Render compatibility
+
+# Web framework
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+python-multipart==0.0.9
+
+# ML / image
+tensorflow-cpu==2.16.1   # CPU-only build — smaller, fits Render free tier
+Pillow==10.3.0
+numpy==1.26.4
+
+# Model storage (Hugging Face Hub download)
+huggingface_hub==0.23.0
+
+# Validation / utilities
+pydantic==2.7.1
+python-dotenv==1.0.1
+
+# CORS (included in FastAPI via starlette)
+# No extra package needed

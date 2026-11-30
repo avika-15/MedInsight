@@ -1,0 +1,35 @@
+{
+  "dataset_name": "COVID-19 Radiography Database",
+  "source": "https://www.kaggle.com/datasets/tawsifurrahman/covid19-radiography-database",
+  "license": "CC BY 4.0",
+  "citation": "Rahman, T., et al. (2021). Exploring the Effect of Image Enhancement Techniques on COVID-19 Detection using Chest X-ray Images. Computers in Biology and Medicine, 132, 104319.",
+  "doi": "10.1016/j.compbiomed.2021.104319",
+  "original_classes": {
+    "COVID": 3616,
+    "Normal": 10192,
+    "Lung_Opacity": 6012,
+    "Viral_Pneumonia": 1345
+  },
+  "classes_used": ["Normal", "COVID", "Viral_Pneumonia"],
+  "note": "Lung_Opacity is excluded to maintain 3-class compatibility with the original project. It represents non-COVID lung infections and would require label restructuring.",
+  "total_images_available": 15153,
+  "image_format": "PNG",
+  "image_size_original": "299x299",
+  "image_size_model_input": "224x224",
+  "splits": {
+    "train": {"fraction": 0.70, "note": "stratified by class"},
+    "validation": {"fraction": 0.15, "note": "stratified by class"},
+    "test": {"fraction": 0.15, "note": "stratified by class"}
+  },
+  "split_counts_approximate": {
+    "COVID": {"train": 2531, "val": 542, "test": 543},
+    "Normal": {"train": 7134, "val": 1529, "test": 1529},
+    "Viral_Pneumonia": {"train": 942, "val": 201, "test": 202}
+  },
+  "class_weights_approximate": {
+    "COVID": 1.0,
+    "Normal": 0.355,
+    "Viral_Pneumonia": 2.69
+  },
+  "note_on_splits": "Splits are image-level stratified. This dataset does not contain patient-level metadata, so true patient-level splitting is not possible. Images are from multiple institutions and are assumed to be independent."
+}
