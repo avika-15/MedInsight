@@ -32,8 +32,24 @@ class ModelInfoResponse(BaseModel):
     classes: List[str]
     input_size: List[int]
     hf_repo: str
-    test_metrics: Dict[str, float]
+    test_metrics: Dict[str, float]   # keys starting with _ are stripped before serialisation
     status: str
+
+    @classmethod
+    def from_config(cls, config: dict, hf_repo: str, status: str = "ready") -> "ModelInfoResponse":
+        """Build from model config dict, stripping non-numeric metric entries."""
+        raw = config.get("test_metrics", {})
+        metrics = {k: float(v) for k, v in raw.items()
+                   if not k.startswith("_") and isinstance(v, (int, float))}
+        return cls(
+            model_architecture=config.get("model_architecture", "unknown"),
+            num_classes=config.get("num_classes", 3),
+            classes=config.get("classes", []),
+            input_size=config.get("input_size", [224, 224]),
+            hf_repo=hf_repo,
+            test_metrics=metrics,
+            status=status,
+        )
 
 
 class HealthResponse(BaseModel):

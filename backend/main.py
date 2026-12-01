@@ -135,13 +135,9 @@ async def model_info():
         )
 
     config = get_model_config()
-    return ModelInfoResponse(
-        model_architecture=config.get("model_architecture", "unknown"),
-        num_classes=config.get("num_classes", 3),
-        classes=config.get("classes", []),
-        input_size=config.get("input_size", [224, 224]),
+    return ModelInfoResponse.from_config(
+        config=config,
         hf_repo=os.getenv("HF_MODEL_REPO", ""),
-        test_metrics=config.get("test_metrics", {}),
         status="ready",
     )
 
